@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: No least class of operations for reversible entanglement manipulation
+  description: >-
+    Formalize Theorem 1 of the note: the classes associated with
+    (1 − t) times squashed entanglement plus t times regularized Rains relative
+    entropy, for 0 ≤ t < 1, have the stated optimal rate ratios, contain LOCC
+    sequences, are closed under finite serial and parallel composition,
+    adjoining finite local spectators, and shared random mixtures, and are
+    uniformly asymptotically non-entangling in trace distance with spectators.
+    Every common subclass of the classes at t = 0 and t = 1/2 has a pair of
+    entangled states with round-trip rate at most 1/2. In particular there is
+    no least reversible class under inclusion, even with these restrictions.
+  authors: ["Yu-Xuan Zhang"]
+  license: MIT
+  responsible_maintainers: ["Yu-Xuan Zhang"]
+classification:
+  arxiv: ["quant-ph"]
+  msc2020: ["81P40", "81P45"]
+sources:
+  - title: No least class of operations for reversible entanglement manipulation
+    authors: ["Yu-Xuan Zhang"]
+    id: "doi:10.5281/zenodo.25176542"
+    type: technical-note
+    location: "https://doi.org/10.5281/zenodo.25176542"
+    relationship: formalizes
+    note: "Theorem 1."
+status:
+  scope: >-
+    Theorem 1, including the reversible classes and their rate formula,
+    the common-subclass round-trip bound, and the nonexistence of a least
+    reversible class under inclusion.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Quot.sound", "Classical.choice"]
+automation:
+  methods:
+    - method: agent
+      models: []
+      framework: ChatGPT
+      tool_setup: Lean and Mathlib with AI-assisted proof development and checking.
+      cost:
+        wall_time: not tracked
+        spend_usd: not tracked
+        hardware: cloud computer
+      prompting_notes: Mathematical scope and source interpretation were guided by the maintainer.
+  spend_usd: not tracked
+  notes: The source note and the automated Lean formalization are distinct.
+fidelity:
+  divergences: "None for Theorem 1."
+review:
+  status: maintainer-reviewed
+  notes: Reviewed by the maintainer.
+alignment:
+  namespace: Vienna20
+  statements:
+    - source: Theorem 1
+      lean: Vienna20.Operational.theorem_one_of_measures
+      module: Vienna20
+      status: proved
+acknowledgements: Lean and Mathlib contributors.

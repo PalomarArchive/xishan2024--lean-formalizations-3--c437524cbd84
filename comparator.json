@@ -1,0 +1,14 @@
+{
+  "challenge_module": "Vienna20.Challenge",
+  "solution_module": "Vienna20",
+  "theorem_names": [
+    "Vienna20.Operational.theorem_one_of_measures",
+    "Vienna20.Operational.witness_values"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}
