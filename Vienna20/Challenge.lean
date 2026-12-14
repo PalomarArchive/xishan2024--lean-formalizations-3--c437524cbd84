@@ -197,12 +197,48 @@ theorem amp_sum [Fintype Q] [DecidableEq S] (K : Q → Matrix J I ℂ) :
   simp only [amp, Matrix.sum_apply, kronecker_apply, Finset.sum_mul]
 theorem amp_one [DecidableEq I] [DecidableEq S] :
     amp S (1 : Matrix I I ℂ) = 1 := one_kronecker_one
+theorem krausMap_gramPositive [Fintype I] [Fintype Q] (K : Q → Matrix J I ℂ)
+    {X : Matrix I I ℂ} (hX : GramPositive X) : GramPositive (krausMap K X) := by
+  classical
+  obtain ⟨r, Y, rfl⟩ := hX
+  let e := Fintype.equivFin (Q × Fin r)
+  let Z : Matrix J (Fin (Fintype.card (Q × Fin r))) ℂ :=
+    fun j k => (K (e.symm k).1 * Y) j (e.symm k).2
+  refine ⟨_, Z, ?_⟩
+  have h (q : Q) : K q * (Y * Yᴴ) * (K q)ᴴ = (K q * Y) * (K q * Y)ᴴ := by
+    simp only [conjTranspose_mul, Matrix.mul_assoc]
+  simp_rw [krausMap, h]
+  ext a b
+  simp only [Matrix.sum_apply, Matrix.mul_apply, Matrix.conjTranspose_apply]
+  change (∑ q, ∑ k : Fin r, (K q * Y) a k * star ((K q * Y) b k)) =
+    (∑ k, (K (e.symm k).1 * Y) a (e.symm k).2 *
+      star ((K (e.symm k).1 * Y) b (e.symm k).2))
+  let f : Q × Fin r → ℂ :=
+    fun q => (K q.1 * Y) a q.2 * star ((K q.1 * Y) b q.2)
+  change (∑ q, ∑ k : Fin r, f (q,k)) = (∑ k, f (e.symm k))
+  rw [← Fintype.sum_prod_type f]
+  exact (e.symm.sum_comp f).symm
+theorem krausMap_trace_preserving [Fintype I] [Fintype J] [Fintype Q] [DecidableEq I]
+    (K : Q → Matrix J I ℂ) (hK : (∑ q, (K q)ᴴ * K q) = 1)
+    (X : Matrix I I ℂ) : trace (krausMap K X) = trace X := by
+  simp only [krausMap, trace_sum]
+  calc
+    (∑ q, trace (K q * X * (K q)ᴴ)) = ∑ q, trace ((K q)ᴴ * K q * X) :=
+      Finset.sum_congr rfl fun q _ => trace_mul_cycle _ _ _
+    _ = trace X := by rw [← trace_sum, ← Matrix.sum_mul, hK, one_mul]
 theorem amp_complete [Fintype I] [Fintype J] [Fintype S] [Fintype Q]
     [DecidableEq I] [DecidableEq S]
     (K : Q → Matrix J I ℂ) (hK : (∑ q, (K q)ᴴ * K q) = 1) :
     (∑ q, (amp S (K q))ᴴ * amp S (K q)) = 1 := by
   simp_rw [amp_star, amp_mul]
   rw [amp_sum, hK, amp_one]
+theorem normalized_kraus_amplification [Fintype I] [Fintype J] [Fintype S] [Fintype Q]
+    [DecidableEq I] [DecidableEq S]
+    (K : Q → Matrix J I ℂ) (hK : (∑ q, (K q)ᴴ * K q) = 1)
+    (X : Matrix (I × S) (I × S) ℂ) :
+    trace (krausMap (fun q => amp S (K q)) X) = trace X ∧
+    (GramPositive X → GramPositive (krausMap (fun q => amp S (K q)) X)) :=
+  ⟨krausMap_trace_preserving _ (amp_complete K hK) X, krausMap_gramPositive _⟩
 /-- A fixed off- or on-diagonal spectator block of a joint operator. -/
 def spectatorBlock {L R : Type*} (X : Matrix (L × S) (R × S) ℂ) (s t : S) :
     Matrix L R ℂ := fun i j => X (i,s) (j,t)
@@ -385,7 +421,7 @@ structure Density (d : Dim) where
 abbrev State := Σ d, Density d
 abbrev Entangled := {x : State // ¬ Separable x.2.mat}
 /-- The trace distance is half the trace norm, in its finite-dimensional
-unitary-dual form. A separate lemma is needed for contractivity. -/
+unitary-dual form. `TraceDistance` proves contractivity for density operators. -/
 noncomputable def traceDistance {d : Dim} (X Y : Sq d) : ℝ :=
   (sSup {v : ℝ | ∃ U : Sq d, Uᴴ * U = 1 ∧ U * Uᴴ = 1 ∧
     v = ‖trace (U * (X-Y))‖}) / 2
@@ -435,10 +471,8 @@ def UniformlyNonEntangling (p : Protocol) : Prop :=
     ∀ (s : Dim) (X : Density (tensorDim (p n).input s)), Separable X.mat →
       ∃ Y : Density (tensorDim (p n).output s), Separable Y.mat ∧
         traceDistance ((p n).channel.withSpectators s X.mat) Y.mat ≤ ε
-/-- The deterministic physical no-least question with the uniform
-non-entangling restriction. The stronger published target can additionally
-restrict the eligible classes to the ones with the stated closure and
-LOCC-inclusion properties. No claim of proving either is made here. -/
+/-- There is no least reversible class under inclusion among the classes
+whose protocols are uniformly asymptotically non-entangling in trace distance. -/
 def NoLeastUniform : Prop :=
   ¬ ∃ C : Set Protocol, IsLeastReversible Achieves
     (fun C => ∀ p ∈ C, UniformlyNonEntangling p) C
@@ -490,7 +524,46 @@ theorem reindex_gramPositive {I J : Type*} (e : I ≃ J) {X : Matrix J J ℂ}
 theorem reindex_trace {I J : Type*} [Fintype I] [Fintype J] (e : I ≃ J) (X : Matrix J J ℂ) :
     trace (fun i j => X (e i) (e j) : Matrix I I ℂ) = trace X :=
   e.sum_comp fun j => X j j
+/-- The amplified operation maps physical density matrices to density matrices
+of the output and spectator, including entangled and correlated inputs. -/
+noncomputable def Channel.mapDensityWithSpectators {i o : Dim} (L : Channel i o) (s : Dim)
+    (X : Density (tensorDim i s)) : Density (tensorDim o s) where
+  mat := L.withSpectators s X.mat
+  positive := by
+    obtain ⟨r,K,hn,hK⟩ := L.cptp
+    let Z : Matrix (Wire i × Wire s) (Wire i × Wire s) ℂ :=
+      fun a b => X.mat (joinWire a) (joinWire b)
+    have hz : Quantum.GramPositive Z := reindex_gramPositive (splitWireEquiv i s).symm X.positive
+    have hout := Quantum.krausMap_gramPositive (fun j => Quantum.amp (Wire s) (K j)) hz
+    have h := reindex_gramPositive (splitWireEquiv o s) hout
+    have he : L.withSpectators s X.mat =
+        (fun a b => (Quantum.krausMap (fun j => Quantum.amp (Wire s) (K j)) Z)
+          ((splitWireEquiv o s) a) ((splitWireEquiv o s) b)) := by
+      ext a b
+      exact L.withSpectators_kraus K hK X.mat a b
+    rwa [he]
+  normed := by
+    obtain ⟨r,K,hn,hK⟩ := L.cptp
+    let Z : Matrix (Wire i × Wire s) (Wire i × Wire s) ℂ :=
+      fun a b => X.mat (joinWire a) (joinWire b)
+    have he : L.withSpectators s X.mat =
+        (fun a b => (Quantum.krausMap (fun j => Quantum.amp (Wire s) (K j)) Z)
+          ((splitWireEquiv o s) a) ((splitWireEquiv o s) b)) := by
+      ext a b
+      exact L.withSpectators_kraus K hK X.mat a b
+    rw [he, reindex_trace, (Quantum.normalized_kraus_amplification K hn Z).1]
+    exact (reindex_trace (splitWireEquiv i s).symm X.mat).trans X.normed
 abbrev EntanglementFunctional := State → ℝ
+/-- Vanishing absolute gain on the entire block, uniformly over
+arbitrary finite local spectators; no per-copy normalization. -/
+def UniformlyNoGain (E : EntanglementFunctional) (p : Protocol) : Prop :=
+  ∀ ε : ℝ, 0 < ε → ∀ᶠ n in atTop,
+    ∀ (s : Dim) (X : Density (tensorDim (p n).input s)),
+      E ⟨_,(p n).channel.mapDensityWithSpectators s X⟩ - E ⟨_,X⟩ ≤ ε
+/-- The operational class C(E), defined by the two uniform
+epsilon limits. -/
+def currencyClass (E : EntanglementFunctional) : Set Protocol :=
+  {p | UniformlyNoGain E p ∧ UniformlyNonEntangling p}
 end Vienna20.Operational
 run_cmd Lean.modifyEnv fun env => Lean.Meta.auxLemmasExt.setState env {}
 namespace Vienna20.Operational
@@ -771,7 +844,6 @@ def Channel.permute (e : Wire o ≃ Wire i) : Channel i o where
     map_add' := channel_permute_add e
     map_smul' := channel_permute_smul e }
   cptp := channel_permute_cptp e
-
 def exchange (d s : Dim) : Wire (tensorDim s d) ≃ Wire (tensorDim d s) :=
   (splitWireEquiv s d).trans ((Equiv.prodComm _ _).trans (splitWireEquiv d s).symm)
 def Channel.parallel (L : Channel i o) (K : Channel d m) :
@@ -823,6 +895,8 @@ open scoped Matrix Kronecker Topology
 noncomputable section
 variable {i o d m s t : Dim} {n k : ℕ}
 variable {E F : EntanglementFunctional}
+def interpolate (E F : EntanglementFunctional) (t : ℝ) : EntanglementFunctional :=
+  fun X => (1-t) * E X + t * F X
 def ClassFormula (E F : EntanglementFunctional) (C : ℝ → Set Protocol) : Prop :=
   ∀ t : ℝ, 0 ≤ t → t < 1 →
     Eligible (C t) ∧ Reversible Achieves (C t) ∧
@@ -899,6 +973,13 @@ namespace Vienna20.Operational
 noncomputable section
 def TheoremOne : Prop := FamilyTheorem squashedEntanglement regularizedRains
 theorem theorem_one_of_measures : TheoremOne := by
+  sorry
+/-- The classes witnessing Theorem 1 are the operational classes defined by
+uniform gain and separability-error bounds for the interpolated measures. -/
+theorem concrete_currency_classes :
+    ClassFormula squashedEntanglement regularizedRains
+      (fun t => currencyClass (interpolate squashedEntanglement regularizedRains t)) ∧
+    Separation (fun t => currencyClass (interpolate squashedEntanglement regularizedRains t)) := by
   sorry
 theorem witness_values :
     squashedEntanglement bellState.val = 1 ∧ regularizedRains bellState.val = 1 ∧

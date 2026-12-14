@@ -3,15 +3,19 @@ version: "v0.4"
 project:
   name: No least class of operations for reversible entanglement manipulation
   description: >-
-    Formalize Theorem 1 of the note: the classes associated with
-    (1 − t) times squashed entanglement plus t times regularized Rains relative
-    entropy, for 0 ≤ t < 1, have the stated optimal rate ratios, contain LOCC
-    sequences, are closed under finite serial and parallel composition,
-    adjoining finite local spectators, and shared random mixtures, and are
-    uniformly asymptotically non-entangling in trace distance with spectators.
-    Every common subclass of the classes at t = 0 and t = 1/2 has a pair of
-    entangled states with round-trip rate at most 1/2. In particular there is
-    no least reversible class under inclusion, even with these restrictions.
+    Formalizes Theorem 1 of the note. For every 0 ≤ t < 1 the concrete class
+    defined by vanishing uniform gain for (1 − t) times squashed entanglement
+    plus t times regularized Rains relative entropy, and by vanishing uniform
+    trace-distance error on separable inputs, has optimal rates given by the
+    ratios of that measure for all pairs of finite-dimensional bipartite
+    entangled states, pure or mixed. These classes contain LOCC sequences
+    and are closed under finite serial and parallel composition, adjoining
+    finite local spectators, and shared random mixtures. The two uniform
+    limits allow arbitrary finite local spectators. Every common subclass of
+    the classes at t = 0 and t = 1/2 has a pair with round-trip rate at most
+    1/2. There is no least reversible class under inclusion in the
+    unrestricted, uniformly non-entangling, or closure- and LOCC-restricted
+    collections.
   authors: ["Yu-Xuan Zhang"]
   license: MIT
   responsible_maintainers: ["Yu-Xuan Zhang"]
@@ -28,9 +32,9 @@ sources:
     note: "Theorem 1."
 status:
   scope: >-
-    Theorem 1, including the reversible classes and their rate formula,
-    the common-subclass round-trip bound, and the nonexistence of a least
-    reversible class under inclusion.
+    Theorem 1, including the specified operational family and its rate
+    formula, the common-subclass round-trip bound, all three no-least
+    conclusions, and the Bell-pair and Tiles witness values.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Quot.sound", "Classical.choice"]
@@ -57,6 +61,14 @@ alignment:
   statements:
     - source: Theorem 1
       lean: Vienna20.Operational.theorem_one_of_measures
+      module: Vienna20
+      status: proved
+    - source: Theorem 1, concrete interpolated-measure classes and common-subclass bound
+      lean: Vienna20.Operational.concrete_currency_classes
+      module: Vienna20
+      status: proved
+    - source: Bell-pair and Tiles witness values in the proof of Theorem 1
+      lean: Vienna20.Operational.witness_values
       module: Vienna20
       status: proved
 acknowledgements: Lean and Mathlib contributors.

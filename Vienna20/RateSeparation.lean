@@ -9,9 +9,9 @@ public import Mathlib.Tactic.FieldSimp
 @[expose] public section
 
 
-/-! The ordered real rate layer of Vienna #20. The relation `Achieves`
-is a boundary for the analytic definition of an achievable asymptotic rate.
-No existence or optimality of physical protocols is asserted by this relation alone. -/
+/-! The ordered real rate layer of Vienna #20. Rates are suprema for a
+parametrized achievability relation; `OperationalModel` supplies the physical
+relation, and `ProtocolTheory` proves the rate bounds and achievability. -/
 
 namespace Vienna20
 
@@ -122,7 +122,7 @@ theorem roundtrip_le_of_subsets
     (rate_mono A h₀ b a (r₀.1 b a)) (rate_nonneg A C b a hback)
     (rate_nonneg A C₁ a b (r₁.1 a b))
 
-/-- The worksheet's obstruction, conditional on the two currency rate cuts:
+/-- The common-subclass obstruction from the two currency rate cuts:
 the shared class's optimal round-trip rate is at most 1/2. Here a is the PPT
 entangled state and b is a Bell pair; E₀ and E₁ are the two currencies. -/
 theorem no_least_of_half_rate_cut

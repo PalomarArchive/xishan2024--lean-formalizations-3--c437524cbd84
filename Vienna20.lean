@@ -42,6 +42,15 @@ def TheoremOne : Prop := FamilyTheorem squashedEntanglement regularizedRains
 theorem theorem_one_of_measures : TheoremOne :=
   family_theorem Squash.squashed_measure Rains.rains_measure Faith.squashed_faithful squashed_bell regularizedRains_bell regularizedRains_tiles
 
+/-- The classes witnessing Theorem 1 are the operational classes defined by
+uniform gain and separability-error bounds for the interpolated measures. -/
+theorem concrete_currency_classes :
+    ClassFormula squashedEntanglement regularizedRains
+      (fun t => currencyClass (interpolate squashedEntanglement regularizedRains t)) ∧
+    Separation (fun t => currencyClass (interpolate squashedEntanglement regularizedRains t)) := by
+  have hc := class_formula Squash.squashed_measure Rains.rains_measure Faith.squashed_faithful
+  exact ⟨hc, separate_classes hc Faith.squashed_faithful squashed_bell regularizedRains_bell regularizedRains_tiles⟩
+
 theorem witness_values :
     squashedEntanglement bellState.val = 1 ∧ regularizedRains bellState.val = 1 ∧
       regularizedRains tilesState.val = 0 :=

@@ -59,8 +59,8 @@ def UniformlyNoGain (E : EntanglementFunctional) (p : Protocol) : Prop :=
     ∀ (s : Dim) (X : Density (tensorDim (p n).input s)),
       E ⟨_,(p n).channel.mapDensityWithSpectators s X⟩ - E ⟨_,X⟩ ≤ ε
 
-/-- Exact operational candidate class C(E), via the equivalent
-epsilon versions of the two worst-case limits. -/
+/-- The operational class C(E), defined by the two uniform
+epsilon limits. -/
 def currencyClass (E : EntanglementFunctional) : Set Protocol :=
   {p | UniformlyNoGain E p ∧ UniformlyNonEntangling p}
 

@@ -44,7 +44,7 @@ abbrev State := Σ d, Density d
 abbrev Entangled := {x : State // ¬ Separable x.2.mat}
 
 /-- The trace distance is half the trace norm, in its finite-dimensional
-unitary-dual form. A separate lemma is needed for contractivity. -/
+unitary-dual form. `TraceDistance` proves contractivity for density operators. -/
 noncomputable def traceDistance {d : Dim} (X Y : Sq d) : ℝ :=
   (sSup {v : ℝ | ∃ U : Sq d, Uᴴ * U = 1 ∧ U * Uᴴ = 1 ∧
     v = ‖trace (U * (X-Y))‖}) / 2
@@ -105,10 +105,8 @@ def UniformlyNonEntangling (p : Protocol) : Prop :=
       ∃ Y : Density (tensorDim (p n).output s), Separable Y.mat ∧
         traceDistance ((p n).channel.withSpectators s X.mat) Y.mat ≤ ε
 
-/-- The deterministic physical no-least question with the uniform
-non-entangling restriction. The stronger published target can additionally
-restrict the eligible classes to the ones with the stated closure and
-LOCC-inclusion properties. No claim of proving either is made here. -/
+/-- There is no least reversible class under inclusion among the classes
+whose protocols are uniformly asymptotically non-entangling in trace distance. -/
 def NoLeastUniform : Prop :=
   ¬ ∃ C : Set Protocol, IsLeastReversible Achieves
     (fun C => ∀ p ∈ C, UniformlyNonEntangling p) C

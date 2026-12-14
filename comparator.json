@@ -3,6 +3,7 @@
   "solution_module": "Vienna20",
   "theorem_names": [
     "Vienna20.Operational.theorem_one_of_measures",
+    "Vienna20.Operational.concrete_currency_classes",
     "Vienna20.Operational.witness_values"
   ],
   "definition_names": [],

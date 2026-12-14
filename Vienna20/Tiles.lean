@@ -58,7 +58,8 @@ public import Mathlib.Tactic.Ring
 
 
 /-! Exact coordinate checks for the Tiles directions used in Vienna #20.
-We verify unextendibility, not the density-operator or partial-transpose layer. -/
+This module proves unextendibility. The density operator and its partial transpose
+are handled in `PPTWitness` and `TilesDensity`. -/
 
 namespace Vienna20.Tiles
 

@@ -8,9 +8,9 @@ public import Mathlib.Tactic.Positivity
 @[expose] public section
 
 
-/-! Scalar end of the manuscript's uniform achievability proof.
-The underlying tomography experiment, Hoeffding bound, and quantification over
-states and spectators are not derived from quantum-information definitions here. -/
+/-! Scalar gain and acceptance estimates for the uniform achievability proof.
+`QuantumSampling` and `TomographyNorm` supply the physical sampling and
+tomography estimates combined in `ProtocolTheory`. -/
 
 namespace Vienna20
 
