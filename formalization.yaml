@@ -21,9 +21,9 @@ classification:
 sources:
   - title: No least class of operations for reversible entanglement manipulation
     authors: ["Yu-Xuan Zhang"]
-    id: "doi:10.5281/zenodo.25176542"
+    id: "doi:10.5281/zenodo.25183300"
     type: technical-note
-    location: "https://doi.org/10.5281/zenodo.25176542"
+    location: "https://doi.org/10.5281/zenodo.25183300"
     relationship: formalizes
     note: "Theorem 1."
 status:

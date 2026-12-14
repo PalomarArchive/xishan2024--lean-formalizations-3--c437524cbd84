@@ -1,6 +1,6 @@
 # No least class of operations for reversible entanglement manipulation
 
-Yu-Xuan Zhang, [No least class of operations for reversible entanglement manipulation](https://doi.org/10.5281/zenodo.25176542).
+Yu-Xuan Zhang, [No least class of operations for reversible entanglement manipulation](https://doi.org/10.5281/zenodo.25183300).
 
 [Proof map](ProofMap.md)
 

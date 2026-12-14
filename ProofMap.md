@@ -1,6 +1,6 @@
 # Proof map
 
-The numbering below follows the [research note](https://doi.org/10.5281/zenodo.25176542).
+The numbering below follows the [research note](https://doi.org/10.5281/zenodo.25183300).
 
 | Paper | Lean |
 | --- | --- |
